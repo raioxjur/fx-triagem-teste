@@ -1,5 +1,7 @@
 // Preencha antes de publicar. Use o número oficial, com 55 + DDD + número.
 window.escritorio = {
+  // URL HTTPS do servidor de recepção. Vazio ativa o teste fictício.
+  atendimentoAPI: "",
   whatsapp: "",
   responsavel: "",
   registroOAB: "",

@@ -19,36 +19,6 @@ function show(title,content){
   $('#close').focus();
 }
 $('#close').onclick=()=>dialog.close();
-function contact(message){
-  const number=cfg.whatsapp.replace(/\D/g,'');
-  if(!/^55\d{10,11}$/.test(number)){
-    show('Canal em configuração','<p>O escritório ainda está configurando o WhatsApp deste aplicativo. Nenhuma mensagem foi enviada.</p>');return;
-  }
-  if(!navigator.onLine){show('Você está offline','<p>Reconecte o celular para abrir o WhatsApp.</p><button class="primary" id="retry">Tentar novamente</button>');$('#retry').onclick=()=>contact(message);return}
-  location.assign('https://wa.me/'+number+'?text='+encodeURIComponent(message));
-}
-$('.wa').onclick=()=>contact('Olá, gostaria de orientação sobre uma autuação por recusa ao bafômetro.');
-const cases=['Acabei de passar por uma abordagem.','Recebi uma notificação.','Recebi uma comunicação sobre suspensão da CNH.'];
-function triage(index,previous={}){
-  const recent=index===0;
-  show(recent?'Sobre a abordagem':'Sobre o documento','<p>Preencha o que souber ou avance sem preencher.</p><form><label>'+(recent?'Cidade e estado':'Título da notificação')+' <small>(opcional)</small><input id="detail" maxlength="120"></label><label>'+(recent?'Data da abordagem':'Data indicada para defesa ou recurso')+' <small>(opcional)</small><input id="when" type="date"></label><button class="primary">Revisar mensagem →</button></form>');
-  $('#detail').value=previous.detail||'';$('#when').value=previous.when||'';
-  $('form').onsubmit=e=>{
-    e.preventDefault();
-    const detail=$('#detail').value.trim(),when=$('#when').value;
-    const lines=['Olá, gostaria de orientação da Ferreira Xavier Advocacia.',cases[index]];
-    if(detail)lines.push((recent?'Local informado: ':'Título informado: ')+detail);
-    if(when)lines.push((recent?'Data da abordagem: ':'Prazo indicado no documento, a conferir: ')+when.split('-').reverse().join('/'));
-    const official = /^55\d{10,11}$/.test(cfg.whatsapp.replace(/\D/g,''));
-    show('Sua mensagem','<label for="message">Resumo para revisão</label><textarea class="summary-input" rows="5" id="message"></textarea><button class="install" id="back">Voltar à triagem</button><div id="manual"></div>'+(official?'<button class="primary" id="send">WhatsApp do escritório</button>':''));
-    const input = $('#message');
-    input.value = lines.join('\n');
-    $('#back').onclick = () => triage(index,{detail,when});
-    prepareHandoff($('#manual'),input);
-    if(official) $('#send').onclick = () => contact(input.value);
-  }
-}
-document.querySelectorAll('[data-case]').forEach(el=>el.onclick=()=>triage(Number(el.dataset.case)));
 let promptEvent;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});
 function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
