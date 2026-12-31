@@ -4,3 +4,4 @@
 
 .fx-mark{height:46px;width:46px;object-fit:contain;background:#001129;border-radius:9px;padding:3px}.phonehead .fx-mark{height:32px;width:32px}.brand .fx-mark{flex-shrink:0}@media(max-width:480px){.brand .fx-mark{width:38px;height:38px}}
 .fx-mark{background:#151515;padding:0}
+.summary-input{display:block;width:100%;margin:8px 0 14px;padding:12px;font:inherit;color:inherit;border:1px solid #9ba9ad;border-radius:8px;resize:vertical}

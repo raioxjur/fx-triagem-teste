@@ -39,15 +39,20 @@ function triage(index,previous={}){
     const lines=['Olá, gostaria de orientação da Ferreira Xavier Advocacia.',cases[index]];
     if(detail)lines.push((recent?'Local informado: ':'Título informado: ')+detail);
     if(when)lines.push((recent?'Data da abordagem: ':'Prazo indicado no documento, a conferir: ')+when.split('-').reverse().join('/'));
-    show('Sua mensagem','<p id="message"></p><p>Você confirma o envio no WhatsApp. O contato inicia a triagem e não protocola defesa ou recurso.</p><button class="install" id="back">Editar</button> <button class="primary" id="send">Abrir WhatsApp ↗</button>');
-    $('#message').textContent=lines.join(' ');$('#back').onclick=()=>triage(index,{detail,when});$('#send').onclick=()=>contact(lines.join('\n'));
+    const official = /^55\d{10,11}$/.test(cfg.whatsapp.replace(/\D/g,''));
+    show('Sua mensagem','<label for="message">Resumo para revisão</label><textarea class="summary-input" rows="5" id="message"></textarea><button class="install" id="back">Voltar à triagem</button><div id="manual"></div>'+(official?'<button class="primary" id="send">WhatsApp do escritório</button>':''));
+    const input = $('#message');
+    input.value = lines.join('\n');
+    $('#back').onclick = () => triage(index,{detail,when});
+    prepareHandoff($('#manual'),input);
+    if(official) $('#send').onclick = () => contact(input.value);
   }
 }
 document.querySelectorAll('[data-case]').forEach(el=>el.onclick=()=>triage(Number(el.dataset.case)));
 let promptEvent;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});
 function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
-document.querySelectorAll('.install').forEach(el=>{
+document.querySelectorAll('header button.install,footer button.install').forEach(el=>{
   if(installed())el.hidden=true;
   el.onclick=async()=>{
     if(promptEvent){const event=promptEvent;promptEvent=null;await event.prompt();await event.userChoice;return}
