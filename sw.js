@@ -1,5 +1,5 @@
 const prefix='fx-adv-'+self.registration.scope+'-';
-const cacheName=prefix+'v2';
+const cacheName=prefix+'v3';
 const files=['simbolo-fx.png','logo-ferreira-xavier.png','index.html','app.js','escritorio.js','style.css','app.webmanifest','relevo.webp','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
@@ -15,3 +15,4 @@ self.addEventListener('fetch',event=>{
  catch{return (await cache.match(key))||Response.error()}
  })());
 });
+
